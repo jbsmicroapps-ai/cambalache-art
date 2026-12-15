@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none" role="img" aria-label="Logo modernizado de Cambalache Art">
+  <defs>
+    <clipPath id="badgeClip">
+      <circle cx="120" cy="120" r="112"/>
+    </clipPath>
+    <linearGradient id="purpleGrad" x1="30" y1="20" x2="210" y2="220" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7A219E"/>
+      <stop offset="60%" stop-color="#611A96"/>
+      <stop offset="100%" stop-color="#4B127D"/>
+    </linearGradient>
+    <filter id="popShadow" x="-15%" y="-15%" width="140%" height="140%">
+      <feDropShadow dx="2.8" dy="3.2" stdDeviation="0" flood-color="#1E052B" flood-opacity="0.95"/>
+    </filter>
+    <style>
+      .cam-letter {
+        font-family: 'Bricolage Grotesque', 'Fredoka', 'Arial Black', 'Trebuchet MS', system-ui, sans-serif;
+        font-weight: 900;
+        text-anchor: middle;
+        dominant-baseline: central;
+      }
+      .art-script {
+        font-family: 'Caveat', 'Segoe Script', 'Brush Script MT', cursive;
+        font-weight: 700;
+        text-anchor: middle;
+      }
+    </style>
+  </defs>
+
+  <!-- Outer Crisp Ring -->
+  <circle cx="120" cy="120" r="115" fill="#2B083B"/>
+  <circle cx="120" cy="120" r="112" fill="url(#purpleGrad)"/>
+
+  <!-- Clipped Artistic Brush Swipes & Doodles -->
+  <g clip-path="url(#badgeClip)">
+    <!-- Top-right pink acrylic brush swipe -->
+    <path d="M162 22 C178 18, 204 28, 226 42 L212 72 C194 68, 174 71, 160 64 C166 56, 159 49, 166 41 C160 35, 166 28, 162 22 Z" fill="#FF5FA8"/>
+    <!-- Bottom-left turquoise acrylic brush swipe -->
+    <path d="M12 168 C26 164, 42 172, 54 180 C47 185, 58 189, 64 196 C54 205, 42 214, 24 218 L8 192 Z" fill="#29C7B0"/>
+
+    <!-- Top-left yellow 8-ray starburst -->
+    <g stroke="#FDC700" stroke-width="4.2" stroke-linecap="round">
+      <line x1="41" y1="51" x2="41" y2="79"/>
+      <line x1="27" y1="65" x2="55" y2="65"/>
+      <line x1="31" y1="55" x2="51" y2="75"/>
+      <line x1="51" y1="55" x2="31" y2="75"/>
+    </g>
+
+    <!-- Top-right pink sparks -->
+    <g stroke="#FF6BB5" stroke-width="4" stroke-linecap="round">
+      <line x1="138" y1="18" x2="136" y2="30"/>
+      <line x1="149" y1="22" x2="144" y2="32"/>
+      <line x1="156" y1="31" x2="147" y2="36"/>
+    </g>
+
+    <!-- Mid-left pink spiral/coil squiggle -->
+    <path d="M39 92 C23 96, 22 114, 38 117 C48 119, 49 111, 40 111 C25 111, 24 131, 41 135 C52 137, 52 128, 43 128 C29 129, 31 149, 49 152 C57 153, 62 149, 63 144" stroke="#FF6BB5" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+    <!-- Mid-right turquoise hand-drawn 5-point star -->
+    <path d="M192 78 L201 112 L173 91 L209 89 L180 113 Z" stroke="#29C7B0" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+    <!-- Mid-right bold dark zigzag -->
+    <path d="M168 128 L175 123 L180 133 L188 126 L193 135 L202 128" stroke="#1E052B" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+    <!-- Bottom-right 4 yellow dots cluster -->
+    <g fill="#FDC700">
+      <circle cx="195" cy="148" r="3.4"/>
+      <circle cx="204" cy="157" r="3.4"/>
+      <circle cx="187" cy="158" r="3.4"/>
+      <circle cx="196" cy="167" r="3.4"/>
+    </g>
+
+    <!-- Playful confetti dashes -->
+    <g stroke="#1E052B" stroke-width="4.4" stroke-linecap="round">
+      <line x1="56" y1="90" x2="62" y2="95"/>
+      <line x1="36" y1="164" x2="45" y2="166"/>
+      <line x1="25" y1="184" x2="34" y2="179"/>
+    </g>
+
+    <!-- Stacked Multicolor Pop-Collage Wordmark: CAM / BA / LA / CHE -->
+    <g filter="url(#popShadow)">
+      <!-- Row 1: C A M -->
+      <text class="cam-letter" x="80" y="54" font-size="47" fill="#FF8BC2" transform="rotate(-7 80 54)">C</text>
+      <text class="cam-letter" x="115" y="54" font-size="45" fill="#29C7B0" transform="rotate(-5 115 54)">A</text>
+      <text class="cam-letter" x="152" y="61" font-size="47" fill="#FDC700" transform="rotate(11 152 61)">M</text>
+
+      <!-- Row 2: B A -->
+      <text class="cam-letter" x="96" y="96" font-size="46" fill="#FF5D1F" transform="rotate(-6 96 96)">B</text>
+      <text class="cam-letter" x="135" y="94" font-size="46" fill="#C69BFF" transform="rotate(5 135 94)">A</text>
+
+      <!-- Row 3: L A -->
+      <text class="cam-letter" x="104" y="131" font-size="40" fill="#72CF40" transform="rotate(-2 104 131)">L</text>
+      <text class="cam-letter" x="137" y="133" font-size="40" fill="#FF8BC2" transform="rotate(-4 137 133)">A</text>
+
+      <!-- Row 4: C H E -->
+      <text class="cam-letter" x="78" y="168" font-size="48" fill="#5CC4FF" transform="rotate(-7 78 168)">C</text>
+      <text class="cam-letter" x="118" y="170" font-size="47" fill="#FDC700" transform="rotate(0 118 170)">H</text>
+      <text class="cam-letter" x="159" y="166" font-size="48" fill="#F53B29" transform="rotate(-7 159 166)">E</text>
+    </g>
+
+    <!-- Handwritten "Art" + Pink Brushstroke Underline -->
+    <text class="art-script" x="122" y="207" font-size="40" fill="#FFFDF7" transform="rotate(-6 122 207)">Art</text>
+    <path d="M96 220 C118 214, 140 209, 160 206" stroke="#FF5FA8" stroke-width="5.2" stroke-linecap="round"/>
+  </g>
+</svg>

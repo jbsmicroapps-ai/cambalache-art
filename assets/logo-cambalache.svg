@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 100" fill="none" role="img" aria-label="Logo horizontal modernizado v2 de Cambalache Art">
+  <defs>
+    <path id="hScallop" d="M240.0 130.0 Q249.7 153.8 231.6 172.1 Q231.4 197.8 207.8 207.8 Q197.8 231.4 172.1 231.6 Q153.8 249.7 130.0 240.0 Q106.2 249.7 87.9 231.6 Q62.2 231.4 52.2 207.8 Q28.6 197.8 28.4 172.1 Q10.3 153.8 20.0 130.0 Q10.3 106.2 28.4 87.9 Q28.6 62.2 52.2 52.2 Q62.2 28.6 87.9 28.4 Q106.2 10.3 130.0 20.0 Q153.8 10.3 172.1 28.4 Q197.8 28.6 207.8 52.2 Q231.4 62.2 231.6 87.9 Q249.7 106.2 240.0 130.0 Z"/>
+    <radialGradient id="hPurple" cx="42%" cy="32%" r="72%">
+      <stop offset="0%" stop-color="#9A2FD0"/>
+      <stop offset="55%" stop-color="#7A219E"/>
+      <stop offset="100%" stop-color="#3E0A5E"/>
+    </radialGradient>
+    <linearGradient id="hGold" x1="20" y1="20" x2="240" y2="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFE156"/>
+      <stop offset="100%" stop-color="#FF9F0A"/>
+    </linearGradient>
+    <style>
+      .hb-txt {
+        font-family: 'Bricolage Grotesque', 'Arial Black', system-ui, sans-serif;
+        font-weight: 800;
+        text-anchor: middle;
+        dominant-baseline: central;
+        paint-order: stroke fill;
+        stroke: #220533;
+        stroke-width: 5.5px;
+        stroke-linejoin: round;
+      }
+      .hw-main {
+        font-family: 'Bricolage Grotesque', 'Arial Black', system-ui, sans-serif;
+        font-weight: 800;
+        letter-spacing: -0.6px;
+      }
+      .hw-art {
+        font-family: 'Caveat', 'Segoe Script', cursive;
+        font-weight: 700;
+      }
+    </style>
+  </defs>
+
+  <!-- Scalloped Seal Emblem (exact symmetric scale of v2 badge) -->
+  <g transform="translate(2, 2) scale(0.37)">
+    <use href="#hScallop" fill="#220533" transform="translate(3, 4)"/>
+    <use href="#hScallop" fill="url(#hGold)" stroke="#220533" stroke-width="5"/>
+    <circle cx="130" cy="130" r="102" fill="url(#hPurple)" stroke="#220533" stroke-width="4.5"/>
+    <path d="M56 58 L60 71 L73 75 L60 79 L56 92 L52 79 L39 75 L52 71 Z" fill="#FDC700" stroke="#220533" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M210 95 L213.8 104.2 L223.8 105 L216.1 111.4 L218.5 121.2 L210 115.9 L201.5 121.2 L203.9 111.4 L196.2 105 L206.2 104.2 Z" fill="#00D4C8" stroke="#220533" stroke-width="2.4" stroke-linejoin="round"/>
+    <text class="hb-txt" x="92" y="75" font-size="45" fill="#FF85C8" transform="rotate(-9 92 75)">C</text>
+    <text class="hb-txt" x="128" y="69" font-size="45" fill="#00D4C8" transform="rotate(-2 128 69)">A</text>
+    <text class="hb-txt" x="167" y="76" font-size="45" fill="#FDC700" transform="rotate(9 167 76)">M</text>
+    <text class="hb-txt" x="76" y="119" font-size="41" fill="#FF6B2C" transform="rotate(-6 76 119)">B</text>
+    <text class="hb-txt" x="112" y="116" font-size="41" fill="#CCA3FF" transform="rotate(4 112 116)">A</text>
+    <text class="hb-txt" x="145" y="119" font-size="41" fill="#7CE048" transform="rotate(-4 145 119)">L</text>
+    <text class="hb-txt" x="178" y="117" font-size="41" fill="#FF85C8" transform="rotate(6 178 117)">A</text>
+    <text class="hb-txt" x="88" y="162" font-size="47" fill="#52C8FF" transform="rotate(-6 88 162)">C</text>
+    <text class="hb-txt" x="130" y="164" font-size="47" fill="#FDC700" transform="rotate(1 130 164)">H</text>
+    <text class="hb-txt" x="171" y="161" font-size="47" fill="#FF4638" transform="rotate(7 171 161)">E</text>
+    <g transform="rotate(-5 130 207)">
+      <rect x="74" y="187" width="112" height="41" rx="20.5" fill="#E61E87" stroke="#220533" stroke-width="3.6"/>
+      <text class="hw-art" x="124" y="219" text-anchor="middle" font-size="36" fill="#FFFDF7">Art</text>
+      <path d="M161 201 C166 199, 173 202, 174 208 C170 212, 163 213, 159 210 C158 206, 159 203, 161 201 Z" fill="#FDC700" stroke="#220533" stroke-width="2"/>
+    </g>
+  </g>
+
+  <!-- Modernized Horizontal Lockup -->
+  <text class="hw-main" x="112" y="46" font-size="35" fill="#2B083B">Cambalache</text>
+  <!-- Colorful Pop Dot Sparkle on wordmark -->
+  <circle cx="315" cy="24" r="5" fill="#FDC700" stroke="#2B083B" stroke-width="2"/>
+  <circle cx="328" cy="31" r="3.5" fill="#00D4C8"/>
+
+  <!-- Matching Magenta Art Ribbon + Tagline -->
+  <g transform="rotate(-3 142 69)">
+    <rect x="112" y="56" width="60" height="25" rx="12.5" fill="#E61E87" stroke="#2B083B" stroke-width="2.2"/>
+    <text class="hw-art" x="142" y="74" text-anchor="middle" font-size="22" fill="#FFFDF7">Art</text>
+  </g>
+  <rect x="182" y="57" width="118" height="24" rx="12" fill="#FDC700" stroke="#2B083B" stroke-width="2.2"/>
+  <text x="241" y="73" text-anchor="middle" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-weight="800" font-size="10.5" fill="#2B083B" letter-spacing="0.9">HECHO A MANO</text>
+</svg>

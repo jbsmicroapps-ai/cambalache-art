@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 260" fill="none" role="img" aria-label="Logo modernizado v2 de Cambalache Art">
+  <defs>
+    <!-- Mathematically symmetric 16-scallop artisan sticker path centered at (130, 130) -->
+    <path id="scallopOuter" d="M240.0 130.0 Q249.7 153.8 231.6 172.1 Q231.4 197.8 207.8 207.8 Q197.8 231.4 172.1 231.6 Q153.8 249.7 130.0 240.0 Q106.2 249.7 87.9 231.6 Q62.2 231.4 52.2 207.8 Q28.6 197.8 28.4 172.1 Q10.3 153.8 20.0 130.0 Q10.3 106.2 28.4 87.9 Q28.6 62.2 52.2 52.2 Q62.2 28.6 87.9 28.4 Q106.2 10.3 130.0 20.0 Q153.8 10.3 172.1 28.4 Q197.8 28.6 207.8 52.2 Q231.4 62.2 231.6 87.9 Q249.7 106.2 240.0 130.0 Z"/>
+
+    <clipPath id="innerCircleClip">
+      <circle cx="130" cy="130" r="102"/>
+    </clipPath>
+
+    <radialGradient id="modernPurpleGrad" cx="42%" cy="32%" r="72%">
+      <stop offset="0%" stop-color="#9A2FD0"/>
+      <stop offset="52%" stop-color="#7A219E"/>
+      <stop offset="100%" stop-color="#3E0A5E"/>
+    </radialGradient>
+
+    <linearGradient id="ribbonGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FF3D9A"/>
+      <stop offset="100%" stop-color="#E61E87"/>
+    </linearGradient>
+
+    <linearGradient id="goldTrimGrad" x1="20" y1="20" x2="240" y2="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFE156"/>
+      <stop offset="50%" stop-color="#FDC700"/>
+      <stop offset="100%" stop-color="#FF9F0A"/>
+    </linearGradient>
+
+    <filter id="stickerShadow" x="-15%" y="-15%" width="140%" height="140%">
+      <feDropShadow dx="2.5" dy="3.5" stdDeviation="0" flood-color="#220533" flood-opacity="1"/>
+    </filter>
+
+    <style>
+      .cam-v2 {
+        font-family: 'Bricolage Grotesque', 'Fredoka', 'Arial Black', system-ui, sans-serif;
+        font-weight: 800;
+        text-anchor: middle;
+        dominant-baseline: central;
+        paint-order: stroke fill;
+        stroke: #220533;
+        stroke-width: 5.5px;
+        stroke-linejoin: round;
+      }
+      .art-v2 {
+        font-family: 'Caveat', 'Segoe Script', cursive;
+        font-weight: 700;
+        text-anchor: middle;
+      }
+    </style>
+  </defs>
+
+  <!-- Scalloped Vinyl-Sticker Outer Badge -->
+  <use href="#scallopOuter" fill="#220533" transform="translate(3, 4)"/>
+  <use href="#scallopOuter" fill="url(#goldTrimGrad)" stroke="#220533" stroke-width="5"/>
+
+  <!-- Main Vibrant Purple Core -->
+  <circle cx="130" cy="130" r="102" fill="url(#modernPurpleGrad)" stroke="#220533" stroke-width="4.5"/>
+
+  <!-- Clipped Fluid Paint Accents & Studio Gloss -->
+  <g clip-path="url(#innerCircleClip)">
+    <!-- Subtle Studio Top Highlight Arc -->
+    <ellipse cx="110" cy="52" rx="86" ry="38" fill="#B64EEB" opacity="0.22"/>
+    <!-- Modern Organic Magenta Paint Splash (Top-Right) -->
+    <path d="M174 16 C198 18, 224 38, 236 66 C220 74, 206 72, 198 62 C192 54, 180 54, 174 44 C168 34, 166 22, 174 16 Z" fill="#FF4FA3"/>
+    <!-- Modern Organic Turquoise Paint Splash (Bottom-Left) -->
+    <path d="M22 178 C38 170, 56 178, 64 192 C72 204, 62 222, 48 232 C30 222, 18 200, 22 178 Z" fill="#00D4C8"/>
+    <!-- Subtle dashed craft stitch ring inside -->
+    <circle cx="130" cy="130" r="93" stroke="#FDC700" stroke-width="1.8" stroke-dasharray="4 9" opacity="0.5"/>
+  </g>
+
+  <!-- Modernized Geometric Neo-Pop Accents -->
+  <!-- 4-point Crisp Gold Sparkle (Top-Left) -->
+  <path d="M56 58 L60 71 L73 75 L60 79 L56 92 L52 79 L39 75 L52 71 Z" fill="#FDC700" stroke="#220533" stroke-width="2.2" stroke-linejoin="round"/>
+  <!-- Small Cream Sparkle (Top-Right) -->
+  <path d="M188 45 L190.5 52 L197.5 54.5 L190.5 57 L188 64 L185.5 57 L178.5 54.5 L185.5 52 Z" fill="#FFF9E8"/>
+  <!-- Modern Playful Ribbon Curl (Mid-Left) -->
+  <path d="M44 108 C31 113, 33 128, 46 128 C54 128, 53 121, 46 122 C35 124, 35 142, 50 146" stroke="#FF79C6" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+  <!-- Modern Crisp Star (Mid-Right) -->
+  <path d="M210 95 L213.8 104.2 L223.8 105 L216.1 111.4 L218.5 121.2 L210 115.9 L201.5 121.2 L203.9 111.4 L196.2 105 L206.2 104.2 Z" fill="#00D4C8" stroke="#220533" stroke-width="2.4" stroke-linejoin="round"/>
+  <!-- Floating Pop Confetti Dots (Right) -->
+  <circle cx="209" cy="144" r="4.5" fill="#FDC700" stroke="#220533" stroke-width="1.8"/>
+  <circle cx="218" cy="157" r="3.4" fill="#FF79C6"/>
+  <circle cx="201" cy="160" r="3.2" fill="#FFF9E8"/>
+
+  <!-- 3-Tier Modernized Chunky Pop-Sticker Wordmark: CAM / BALA / CHE -->
+  <g filter="url(#stickerShadow)">
+    <!-- Row 1: C A M (slight joyful arch) -->
+    <text class="cam-v2" x="92" y="75" font-size="45" fill="#FF85C8" transform="rotate(-9 92 75)">C</text>
+    <text class="cam-v2" x="128" y="69" font-size="45" fill="#00D4C8" transform="rotate(-2 128 69)">A</text>
+    <text class="cam-v2" x="167" y="76" font-size="45" fill="#FDC700" transform="rotate(9 167 76)">M</text>
+
+    <!-- Row 2: B A L A (balanced modern wave) -->
+    <text class="cam-v2" x="76" y="119" font-size="41" fill="#FF6B2C" transform="rotate(-6 76 119)">B</text>
+    <text class="cam-v2" x="112" y="116" font-size="41" fill="#CCA3FF" transform="rotate(4 112 116)">A</text>
+    <text class="cam-v2" x="145" y="119" font-size="41" fill="#7CE048" transform="rotate(-4 145 119)">L</text>
+    <text class="cam-v2" x="178" y="117" font-size="41" fill="#FF85C8" transform="rotate(6 178 117)">A</text>
+
+    <!-- Row 3: C H E (bold confident base) -->
+    <text class="cam-v2" x="88" y="162" font-size="47" fill="#52C8FF" transform="rotate(-6 88 162)">C</text>
+    <text class="cam-v2" x="130" y="164" font-size="47" fill="#FDC700" transform="rotate(1 130 164)">H</text>
+    <text class="cam-v2" x="171" y="161" font-size="47" fill="#FF4638" transform="rotate(7 171 161)">E</text>
+  </g>
+
+  <!-- Modern Tilted Ribbon Pill for Handwritten "Art" + Mini Paintbrush Accent -->
+  <g transform="rotate(-5 130 207)">
+    <rect x="74" y="187" width="112" height="41" rx="20.5" fill="#220533" transform="translate(3, 3.5)"/>
+    <rect x="74" y="187" width="112" height="41" rx="20.5" fill="url(#ribbonGrad)" stroke="#220533" stroke-width="3.6"/>
+    <text class="art-v2" x="124" y="219" font-size="36" fill="#FFFDF7">Art</text>
+    <!-- Stylized Brush-tip Sparkle Accent inside right of ribbon -->
+    <path d="M161 201 C166 199, 173 202, 174 208 C170 212, 163 213, 159 210 C158 206, 159 203, 161 201 Z" fill="#FDC700" stroke="#220533" stroke-width="2"/>
+  </g>
+</svg>
