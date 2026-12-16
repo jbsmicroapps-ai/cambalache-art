@@ -1,4 +1,4 @@
-import { BRAND, ACCESSORIES, CATEGORIES, PRODUCTS, GALLERY_ITEMS } from './data.js';
+import { BRAND, PRICING, ACCESSORIES, CATEGORIES, PRODUCTS, GALLERY_ITEMS } from './data.js';
 
 // ==========================================================================
 // STATE
@@ -11,6 +11,7 @@ let state = {
   cart: loadCart(),
   activeProduct: null,
   lightboxIndex: 0,
+  lastCheckoutData: null,
 };
 
 function loadCart() {
@@ -31,8 +32,41 @@ function saveCart() {
 }
 
 // ==========================================================================
-// HELPERS
+// HELPERS & PRICING
 // ==========================================================================
+function formatARS(amount) {
+  return `$${Number(amount || 0).toLocaleString('es-AR')}`;
+}
+
+function calculateItemPricing(selectedAccessoryNames = []) {
+  const extraCount = selectedAccessoryNames.filter((name) => {
+    const match = ACCESSORIES.find((a) => a.name === name);
+    if (match) return !match.included;
+    return !name.toLowerCase().includes('incluida');
+  }).length;
+
+  const extrasTotal = extraCount * PRICING.extraAccessory;
+  const total = PRICING.baseBudita + extrasTotal;
+
+  return {
+    base: PRICING.baseBudita,
+    extraCount,
+    extrasTotal,
+    total,
+  };
+}
+
+function getItemUnitPrice(item) {
+  if (typeof item.unitPrice === 'number' && !Number.isNaN(item.unitPrice)) {
+    return item.unitPrice;
+  }
+  return calculateItemPricing(item.accessories || []).total;
+}
+
+function getCartSubtotal() {
+  return state.cart.reduce((sum, item) => sum + getItemUnitPrice(item) * item.qty, 0);
+}
+
 function buildWhatsAppUrl(message) {
   return `https://wa.me/${BRAND.whatsappNumber}?text=${encodeURIComponent(message)}`;
 }
@@ -44,7 +78,7 @@ function showToast(text) {
   toast.textContent = text;
   toast.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.classList.remove('show'), 2900);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 3100);
 }
 
 function escapeHtml(str) {
@@ -134,7 +168,7 @@ function renderCatalog() {
 
   grid.innerHTML = items
     .map((p) => {
-      const quickWaMsg = `¡Hola Cambalache Art! Quiero consultar por "${p.title}". ¿Me pasás info y presupuesto?`;
+      const quickWaMsg = `¡Hola Cambalache Art! Quiero consultar por "${p.title}" (base ${formatARS(PRICING.baseBudita)}).`;
       return `
         <article class="product-card">
           <div class="product-media">
@@ -155,10 +189,10 @@ function renderCatalog() {
 
             <div class="product-price-row">
               <div>
-                <div class="price-label">Precio</div>
-                <div class="price-value">Consultar</div>
+                <div class="price-label">Precio base</div>
+                <div class="price-value">${formatARS(PRICING.baseBudita)}</div>
               </div>
-              <div class="price-note">Varía según accesorios<br/>Demora aprox. 15 días</div>
+              <div class="price-note">+${formatARS(PRICING.extraAccessory)} c/ accesorio extra<br/>Demora aprox. 15 días</div>
             </div>
 
             <div class="product-actions">
@@ -199,8 +233,38 @@ function updateSearchClearBtn() {
 }
 
 // ==========================================================================
-// CUSTOMIZER MODAL
+// CUSTOMIZER MODAL + LIVE PRICE CALCULATION
 // ==========================================================================
+function getSelectedModalAccessories() {
+  return Array.from(document.querySelectorAll('#modalAccessories input:checked')).map(
+    (el) => el.value
+  );
+}
+
+function updateCustomizerPriceUI() {
+  const selected = getSelectedModalAccessories();
+  const pricing = calculateItemPricing(selected);
+
+  const breakdownEl = document.getElementById('customizerBreakdown');
+  const totalEl = document.getElementById('customizerTotalPrice');
+  const addBtn = document.getElementById('customizerAddBtn');
+
+  if (breakdownEl) {
+    breakdownEl.innerHTML = `
+      <span>Budita base: <strong>${formatARS(pricing.base)}</strong></span>
+      <span>Accesorios extra (${pricing.extraCount}): <strong>${formatARS(pricing.extrasTotal)}</strong></span>
+    `;
+  }
+
+  if (totalEl) {
+    totalEl.textContent = formatARS(pricing.total);
+  }
+
+  if (addBtn) {
+    addBtn.textContent = `Sumar a Tu Pedido — ${formatARS(pricing.total)}`;
+  }
+}
+
 function openCustomizer(product) {
   state.activeProduct = product;
   const modal = document.getElementById('customizerModal');
@@ -217,22 +281,29 @@ function openCustomizer(product) {
     <div>
       <span class="mini-chip" style="margin-bottom: 4px; display: inline-block;">${escapeHtml(product.categoryLabel)}</span>
       <h4 style="font-size: 1.1rem; color: #2B083B;">${escapeHtml(product.title)}</h4>
-      <p style="font-size: 0.82rem; color: #632782;">Precio: <strong>Consultar</strong> según accesorios</p>
+      <p style="font-size: 0.84rem; color: #632782;">Precio base: <strong>${formatARS(PRICING.baseBudita)}</strong> · +${formatARS(PRICING.extraAccessory)} c/ accesorio extra</p>
     </div>
   `;
 
   accContainer.innerHTML = ACCESSORIES.map((acc) => {
-    const checked = product.defaultAccessories.includes(acc) ? 'checked' : '';
+    const checked = product.defaultAccessories.includes(acc.name) ? 'checked' : '';
+    const priceHint = acc.included ? '' : ` <em class="acc-price-pill">(+${formatARS(acc.price)})</em>`;
     return `
       <label class="acc-toggle">
-        <input type="checkbox" name="modalAcc" value="${escapeHtml(acc)}" ${checked} />
-        <span>${escapeHtml(acc)}</span>
+        <input type="checkbox" name="modalAcc" value="${escapeHtml(acc.name)}" ${checked} />
+        <span>${escapeHtml(acc.name)}${priceHint}</span>
       </label>
     `;
   }).join('');
 
+  accContainer.querySelectorAll('input[type="checkbox"]').forEach((checkbox) => {
+    checkbox.addEventListener('change', updateCustomizerPriceUI);
+  });
+
   if (charInput) charInput.value = '';
   if (notesInput) notesInput.value = '';
+
+  updateCustomizerPriceUI();
 
   backdrop.classList.add('open');
   modal.classList.add('open');
@@ -246,6 +317,7 @@ function closeAllOverlays() {
   const backdrop = document.getElementById('backdrop');
   const cartDrawer = document.getElementById('cartDrawer');
   const customizerModal = document.getElementById('customizerModal');
+  const checkoutModal = document.getElementById('checkoutModal');
   const lightboxModal = document.getElementById('lightboxModal');
 
   backdrop?.classList.remove('open');
@@ -253,21 +325,18 @@ function closeAllOverlays() {
   cartDrawer?.setAttribute('aria-hidden', 'true');
   customizerModal?.classList.remove('open');
   customizerModal?.setAttribute('aria-hidden', 'true');
+  checkoutModal?.classList.remove('open');
+  checkoutModal?.setAttribute('aria-hidden', 'true');
   lightboxModal?.classList.remove('open');
   lightboxModal?.setAttribute('aria-hidden', 'true');
   document.body.style.overflow = '';
 }
 
-function getSelectedModalAccessories() {
-  return Array.from(document.querySelectorAll('#modalAccessories input:checked')).map(
-    (el) => el.value
-  );
-}
-
 // ==========================================================================
-// CART MANAGEMENT & WHATSAPP CHECKOUT
+// CART MANAGEMENT, CONSULTA WHATSAPP & COMPRAR FLOW
 // ==========================================================================
 function addToCart({ product, character, accessories, notes }) {
+  const pricing = calculateItemPricing(accessories);
   const entry = {
     uid: `${product.id}-${Date.now()}`,
     productId: product.id,
@@ -276,6 +345,8 @@ function addToCart({ product, character, accessories, notes }) {
     character: character.trim(),
     accessories,
     notes: notes.trim(),
+    unitPrice: pricing.total,
+    extraCount: pricing.extraCount,
     qty: 1,
   };
 
@@ -283,7 +354,7 @@ function addToCart({ product, character, accessories, notes }) {
   saveCart();
   renderCart();
   updateCartBadge(true);
-  showToast(`✨ "${entry.character}" sumado a Tu Pedido`);
+  showToast(`✨ "${entry.character}" sumado (${formatARS(pricing.total)})`);
 }
 
 function updateCartBadge(animate = false) {
@@ -301,7 +372,12 @@ function updateCartBadge(animate = false) {
 function renderCart() {
   const container = document.getElementById('cartItemsContainer');
   const checkoutBtn = document.getElementById('checkoutWaBtn');
+  const buyBtn = document.getElementById('openCheckoutBtn');
+  const totalAmountEl = document.getElementById('cartTotalAmount');
   if (!container) return;
+
+  const subtotal = getCartSubtotal();
+  if (totalAmountEl) totalAmountEl.textContent = formatARS(subtotal);
 
   if (state.cart.length === 0) {
     container.innerHTML = `
@@ -309,7 +385,7 @@ function renderCart() {
         <p style="font-size: 2.2rem; margin-bottom: 10px;">🎨</p>
         <h4 style="font-size: 1.25rem; margin-bottom: 8px;">Tu pedido está vacío</h4>
         <p style="font-size: 0.92rem; color: #632782; margin-bottom: 18px;">
-          Elegí un modelo del catálogo, personalizá sus accesorios y sumalo acá para pedir tu presupuesto en un clic.
+          Elegí un modelo del catálogo, personalizá sus accesorios y sumalo acá para comprar o consultar.
         </p>
         <button type="button" class="btn btn--purple btn--sm" id="exploreFromCartBtn">
           Explorar catálogo
@@ -321,14 +397,18 @@ function renderCart() {
       document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth' });
     });
     if (checkoutBtn) checkoutBtn.disabled = true;
+    if (buyBtn) buyBtn.disabled = true;
     return;
   }
 
   if (checkoutBtn) checkoutBtn.disabled = false;
+  if (buyBtn) buyBtn.disabled = false;
 
   container.innerHTML = state.cart
-    .map(
-      (item) => `
+    .map((item) => {
+      const unitPrice = getItemUnitPrice(item);
+      const lineTotal = unitPrice * item.qty;
+      return `
       <div class="cart-item">
         <img src="${item.image}" alt="${escapeHtml(item.title)}" />
         <div class="cart-item-info">
@@ -346,13 +426,13 @@ function renderCart() {
               <span>${item.qty}</span>
               <button type="button" data-qty-inc="${item.uid}" aria-label="Sumar cantidad">+</button>
             </div>
-            <span style="font-weight: 800; font-size: 0.84rem; color: #7A219E;">Consultar</span>
+            <span style="font-family: var(--font-display); font-weight: 800; font-size: 1rem; color: #7A219E;">${formatARS(lineTotal)}</span>
             <button type="button" class="remove-btn" data-remove="${item.uid}">Quitar</button>
           </div>
         </div>
       </div>
-    `
-    )
+    `;
+    })
     .join('');
 
   container.querySelectorAll('[data-qty-inc]').forEach((btn) => {
@@ -407,23 +487,249 @@ function sendCartToWhatsApp() {
   if (state.cart.length === 0) return;
 
   const lines = [
-    '¡Hola Cambalache Art! 🎨 Quiero pedir presupuesto para mi pedido personalizado:',
+    '¡Hola Cambalache Art! 🎨 Tengo una consulta sobre mi pedido personalizado:',
     '',
   ];
 
   state.cart.forEach((item, idx) => {
-    lines.push(`*${idx + 1}. ${item.title}* (x${item.qty})`);
+    const unitPrice = getItemUnitPrice(item);
+    lines.push(`*${idx + 1}. ${item.title}* (x${item.qty}) — ${formatARS(unitPrice * item.qty)}`);
     lines.push(`• Personaje / Persona: ${item.character}`);
     lines.push(
-      `• Accesorios: ${item.accessories.length ? item.accessories.join(', ') : 'A definir'}`
+      `• Accesorios: ${item.accessories.length ? item.accessories.join(', ') : 'Sin adicionales'}`
     );
     if (item.notes) lines.push(`• Detalles extra: ${item.notes}`);
     lines.push('');
   });
 
-  lines.push('¡Te paso las fotos de referencia por acá para coordinar precio y fecha de entrega!');
+  lines.push(`*Total estimado de productos:* ${formatARS(getCartSubtotal())}`);
+  lines.push('¡Te paso las fotos de referencia por acá para coordinar!');
 
   window.open(buildWhatsAppUrl(lines.join('\n')), '_blank', 'noopener,noreferrer');
+}
+
+// ==========================================================================
+// CHECKOUT MODAL (COMPRAR -> DATOS + ENVIO -> PAGAR VIA MERCADO PAGO)
+// ==========================================================================
+function getSelectedShipping() {
+  const checked = document.querySelector('input[name="shippingZone"]:checked');
+  const zoneKey = checked?.value === 'other' ? 'other' : 'mdp';
+  return PRICING.shipping[zoneKey];
+}
+
+function updateCheckoutTotalsUI() {
+  const subtotal = getCartSubtotal();
+  const shipping = getSelectedShipping();
+  const grandTotal = subtotal + shipping.cost;
+
+  const subtotalEl = document.getElementById('checkoutSubtotal');
+  const shippingLabelEl = document.getElementById('checkoutShippingLabel');
+  const shippingCostEl = document.getElementById('checkoutShippingCost');
+  const grandTotalEl = document.getElementById('checkoutGrandTotal');
+
+  if (subtotalEl) subtotalEl.textContent = formatARS(subtotal);
+  if (shippingLabelEl) shippingLabelEl.textContent = `Costo de envío (${shipping.label})`;
+  if (shippingCostEl) shippingCostEl.textContent = formatARS(shipping.cost);
+  if (grandTotalEl) grandTotalEl.textContent = formatARS(grandTotal);
+}
+
+function showCheckoutStep(step) {
+  const formStep = document.getElementById('checkoutForm');
+  const paymentStep = document.getElementById('paymentSummaryStep');
+  const modalTitle = document.getElementById('checkoutModalTitle');
+  const errorBox = document.getElementById('checkoutError');
+
+  if (errorBox) errorBox.classList.remove('visible');
+
+  if (step === 'payment') {
+    if (formStep) formStep.style.display = 'none';
+    if (paymentStep) paymentStep.style.display = 'block';
+    if (modalTitle) modalTitle.textContent = '💳 Datos para Pagar';
+  } else {
+    if (formStep) formStep.style.display = 'block';
+    if (paymentStep) paymentStep.style.display = 'none';
+    if (modalTitle) modalTitle.textContent = '🛍️ Finalizar Compra';
+  }
+}
+
+function openCheckoutModal() {
+  if (state.cart.length === 0) return;
+
+  // Close cart drawer first, keep backdrop open
+  const cartDrawer = document.getElementById('cartDrawer');
+  cartDrawer?.classList.remove('open');
+  cartDrawer?.setAttribute('aria-hidden', 'true');
+
+  const modal = document.getElementById('checkoutModal');
+  const backdrop = document.getElementById('backdrop');
+
+  showCheckoutStep('form');
+  updateCheckoutTotalsUI();
+
+  backdrop?.classList.add('open');
+  modal?.classList.add('open');
+  modal?.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+
+  setTimeout(() => document.getElementById('buyerFullName')?.focus(), 120);
+}
+
+function initCheckoutFlow() {
+  const checkoutForm = document.getElementById('checkoutForm');
+  const errorBox = document.getElementById('checkoutError');
+
+  document.getElementById('openCheckoutBtn')?.addEventListener('click', openCheckoutModal);
+  document.getElementById('closeCheckoutBtn')?.addEventListener('click', closeAllOverlays);
+
+  document.getElementById('backToCartBtn')?.addEventListener('click', () => {
+    const checkoutModal = document.getElementById('checkoutModal');
+    checkoutModal?.classList.remove('open');
+    checkoutModal?.setAttribute('aria-hidden', 'true');
+    openCartDrawer();
+  });
+
+  document.querySelectorAll('input[name="shippingZone"]').forEach((radio) => {
+    radio.addEventListener('change', updateCheckoutTotalsUI);
+  });
+
+  checkoutForm?.addEventListener('submit', (e) => {
+    e.preventDefault();
+
+    const fullName = document.getElementById('buyerFullName').value.trim();
+    const email = document.getElementById('buyerEmail').value.trim();
+    const phone = document.getElementById('buyerPhone').value.trim();
+    const address = document.getElementById('buyerAddress').value.trim();
+    const shipping = getSelectedShipping();
+    const subtotal = getCartSubtotal();
+    const grandTotal = subtotal + shipping.cost;
+
+    const emailValid = /\S+@\S+\.\S+/.test(email);
+
+    if (!fullName || !email || !emailValid || !phone || !address) {
+      if (errorBox) {
+        errorBox.style.background = '#FFE7F3';
+        errorBox.style.borderColor = '#E61E87';
+        errorBox.style.color = '#5E0836';
+        errorBox.textContent = !emailValid && email
+          ? 'Por favor ingresá un correo electrónico válido.'
+          : 'Por favor completá todos tus datos personales (Nombre y Apellido, Mail, Celular y Dirección).';
+        errorBox.classList.add('visible');
+      }
+      return;
+    }
+
+    state.lastCheckoutData = {
+      fullName,
+      email,
+      phone,
+      address,
+      shipping,
+      subtotal,
+      grandTotal,
+    };
+
+    // Populate Step 2: Mercado Pago transfer summary
+    const mpAmountEl = document.getElementById('mpFinalAmount');
+    const mpAliasEl = document.getElementById('mpAliasText');
+    const recapEl = document.getElementById('mpOrderRecap');
+
+    if (mpAmountEl) mpAmountEl.textContent = formatARS(grandTotal);
+    if (mpAliasEl) mpAliasEl.textContent = PRICING.mercadoPagoAlias;
+
+    if (recapEl) {
+      const itemsHtml = state.cart
+        .map((item) => {
+          const lineTotal = getItemUnitPrice(item) * item.qty;
+          return `<li><strong>${escapeHtml(item.title)}</strong> (${escapeHtml(item.character)}) ×${item.qty} — <strong>${formatARS(lineTotal)}</strong></li>`;
+        })
+        .join('');
+
+      recapEl.innerHTML = `
+        <div style="font-weight: 800; margin-bottom: 6px; color: #7A219E;">Resumen de tu compra:</div>
+        <ul style="padding-left: 18px; margin-bottom: 10px;">${itemsHtml}</ul>
+        <div><strong>Subtotal productos:</strong> ${formatARS(subtotal)}</div>
+        <div><strong>Costo de envío (${escapeHtml(shipping.label)}):</strong> ${formatARS(shipping.cost)}</div>
+        <div style="margin-top: 8px; padding-top: 8px; border-top: 1.5px dashed #7A219E;">
+          <strong>Cliente:</strong> ${escapeHtml(fullName)}<br/>
+          <strong>Mail:</strong> ${escapeHtml(email)} · <strong>Celular:</strong> ${escapeHtml(phone)}<br/>
+          <strong>Dirección de entrega:</strong> ${escapeHtml(address)}
+        </div>
+      `;
+    }
+
+    showCheckoutStep('payment');
+  });
+
+  // Copy Alias button
+  document.getElementById('copyMpAliasBtn')?.addEventListener('click', async () => {
+    const alias = PRICING.mercadoPagoAlias;
+    try {
+      await navigator.clipboard.writeText(alias);
+      showToast(`✅ Alias "${alias}" copiado al portapapeles`);
+    } catch {
+      const temp = document.createElement('input');
+      temp.value = alias;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast(`✅ Alias "${alias}" copiado`);
+    }
+  });
+
+  // Send receipt & order data via WhatsApp
+  document.getElementById('confirmMpWaBtn')?.addEventListener('click', () => {
+    const data = state.lastCheckoutData;
+    if (!data) return;
+
+    const lines = [
+      '¡Hola Cambalache Art! 🛍️ Acabo de confirmar mi compra en la web:',
+      '',
+      '*DETALLE DEL PEDIDO:*',
+    ];
+
+    state.cart.forEach((item, idx) => {
+      const lineTotal = getItemUnitPrice(item) * item.qty;
+      lines.push(`${idx + 1}. *${item.title}* (x${item.qty}) — ${formatARS(lineTotal)}`);
+      lines.push(`   • Personaje: ${item.character}`);
+      lines.push(
+        `   • Accesorios: ${item.accessories.length ? item.accessories.join(', ') : 'Sin adicionales'}`
+      );
+      if (item.notes) lines.push(`   • Notas: ${item.notes}`);
+    });
+
+    lines.push(
+      '',
+      `*Subtotal productos:* ${formatARS(data.subtotal)}`,
+      `*Costo de envío (${data.shipping.label}):* ${formatARS(data.shipping.cost)}`,
+      `*TOTAL A TRANSFERIR:* ${formatARS(data.grandTotal)}`,
+      `*Alias Mercado Pago:* ${PRICING.mercadoPagoAlias}`,
+      '',
+      '*DATOS DE ENTREGA:*',
+      `• Nombre y Apellido: ${data.fullName}`,
+      `• Mail: ${data.email}`,
+      `• Celular: ${data.phone}`,
+      `• Dirección: ${data.address}`,
+      '',
+      '¡Adjunto el comprobante de transferencia y las fotos de referencia por acá!'
+    );
+
+    window.open(buildWhatsAppUrl(lines.join('\n')), '_blank', 'noopener,noreferrer');
+  });
+
+  document.getElementById('editBuyerDataBtn')?.addEventListener('click', () => {
+    showCheckoutStep('form');
+  });
+
+  document.getElementById('finishOrderBtn')?.addEventListener('click', () => {
+    state.cart = [];
+    saveCart();
+    renderCart();
+    updateCartBadge();
+    checkoutForm?.reset();
+    closeAllOverlays();
+    showToast('🎉 ¡Pedido registrado! Recordá transferir a cambalache.art.mp y enviarnos el comprobante.');
+  });
 }
 
 // ==========================================================================
@@ -470,7 +776,7 @@ function updateLightboxView() {
   const waBtn = document.getElementById('lightboxWaBtn');
   if (waBtn) {
     waBtn.href = buildWhatsAppUrl(
-      `¡Hola Cambalache Art! Vi "${item.title}" en la galería de tu web y me gustaría consultar presupuesto para hacer uno parecido.`
+      `¡Hola Cambalache Art! Vi "${item.title}" en la galería de tu web y me gustaría consultar para hacer uno parecido.`
     );
   }
 }
@@ -493,10 +799,10 @@ function renderFormAccessories() {
   if (!container) return;
 
   container.innerHTML = ACCESSORIES.map(
-    (acc, idx) => `
+    (acc) => `
       <label class="acc-toggle">
-        <input type="checkbox" name="quoteAcc" value="${escapeHtml(acc)}" ${idx === ACCESSORIES.length - 1 ? 'checked' : ''} />
-        <span>${escapeHtml(acc)}</span>
+        <input type="checkbox" name="quoteAcc" value="${escapeHtml(acc.name)}" ${acc.included ? 'checked' : ''} />
+        <span>${escapeHtml(acc.name)}${acc.included ? '' : ` (+${formatARS(acc.price)})`}</span>
       </label>
     `
   ).join('');
@@ -622,6 +928,7 @@ function init() {
   renderCart();
   updateCartBadge();
   initQuoteForm();
+  initCheckoutFlow();
   initHeaderAndMobileMenu();
   initScrollReveal();
 
@@ -681,11 +988,13 @@ function init() {
       document.getElementById('customCharacterInput').value.trim() || 'Personaje a definir';
     const notes = document.getElementById('customNotesInput').value.trim();
     const accessories = getSelectedModalAccessories();
+    const pricing = calculateItemPricing(accessories);
 
     const msg = [
-      `¡Hola Cambalache Art! Quiero consultar presupuesto para *${state.activeProduct.title}*:`,
+      `¡Hola Cambalache Art! Quiero consultar por *${state.activeProduct.title}*:`,
       `• Personaje: ${character}`,
-      `• Accesorios: ${accessories.length ? accessories.join(', ') : 'A definir'}`,
+      `• Accesorios: ${accessories.length ? accessories.join(', ') : 'Sin adicionales'}`,
+      `• Total estimado: ${formatARS(pricing.total)}`,
       notes ? `• Notas: ${notes}` : '',
     ]
       .filter(Boolean)

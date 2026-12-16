@@ -940,12 +940,21 @@
       </div>
 
       <div class="drawer-footer">
-        <div class="drawer-summary-note">
-          💡 <strong>Precio a consultar:</strong> varía según los accesorios elegidos. Demora estimada: 15 días. Incluye caja personalizada con stickers.
+        <div class="cart-total-bar" id="cartTotalBar">
+          <span>Total del pedido</span>
+          <strong id="cartTotalAmount">$0</strong>
         </div>
-        <button type="button" class="btn btn--wa btn--full" id="checkoutWaBtn">
-          Enviar pedido y pedir presupuesto por WhatsApp
-        </button>
+        <div class="drawer-summary-note">
+          💡 Demora estimada: 15 días. Incluye caja personalizada con stickers.
+        </div>
+        <div class="drawer-footer-actions">
+          <button type="button" class="btn btn--purple" id="openCheckoutBtn">
+            Comprar
+          </button>
+          <button type="button" class="btn btn--wa" id="checkoutWaBtn">
+            Consulta
+          </button>
+        </div>
       </div>
     </aside>
 
@@ -976,7 +985,7 @@
           </div>
 
           <div class="form-group">
-            <span class="form-label">Elegí los accesorios en porcelana fría / detalles:</span>
+            <span class="form-label">Elegí los accesorios en porcelana fría / detalles (+$5.000 c/u):</span>
             <div class="accessories-picker" id="modalAccessories">
               <!-- Populated dynamically -->
             </div>
@@ -992,15 +1001,184 @@
             />
           </div>
 
-          <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px;">
-            <button type="submit" class="btn btn--purple" style="flex: 1;">
-              Sumar a Tu Pedido
+          <div class="customizer-price-box" aria-live="polite">
+            <div class="price-breakdown-lines" id="customizerBreakdown">
+              <span>Budita base: <strong>$30.000</strong></span>
+              <span>Accesorios extra (0): <strong>$0</strong></span>
+            </div>
+            <div class="price-breakdown-total">
+              <span>Precio a sumar</span>
+              <strong id="customizerTotalPrice">$30.000</strong>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px;">
+            <button type="submit" class="btn btn--purple" id="customizerAddBtn" style="flex: 1;">
+              Sumar a Tu Pedido — $30.000
             </button>
             <button type="button" class="btn btn--wa" id="customizerDirectWaBtn">
               Consultar directo
             </button>
           </div>
         </form>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         CHECKOUT & MERCADO PAGO MODAL (COMPRAR -> PAGAR)
+         ===================================================================== -->
+    <div class="modal-shell" id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="checkoutModalTitle" aria-hidden="true">
+      <div class="modal-card">
+        <div class="modal-top">
+          <h3 id="checkoutModalTitle">🛍️ Finalizar Compra</h3>
+          <button type="button" class="close-circle" id="closeCheckoutBtn" aria-label="Cerrar compra">×</button>
+        </div>
+
+        <!-- Step 1: Buyer Data & Shipping -->
+        <form class="modal-content" id="checkoutForm" novalidate>
+          <div class="checkout-step-tag">Paso 1 de 2 · Tus datos y envío</div>
+
+          <div class="form-grid">
+            <div class="form-group full">
+              <label class="form-label" for="buyerFullName">Nombre y Apellido *</label>
+              <input
+                type="text"
+                id="buyerFullName"
+                name="buyerFullName"
+                class="form-control"
+                placeholder="Ej: Lucía Fernández"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="buyerEmail">Mail *</label>
+              <input
+                type="email"
+                id="buyerEmail"
+                name="buyerEmail"
+                class="form-control"
+                placeholder="Ej: lucia@email.com"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="buyerPhone">Celular *</label>
+              <input
+                type="tel"
+                id="buyerPhone"
+                name="buyerPhone"
+                class="form-control"
+                placeholder="Ej: 223 555-1234"
+                required
+              />
+            </div>
+
+            <div class="form-group full">
+              <span class="form-label">Zona de entrega (Costo de envío) *</span>
+              <div class="shipping-options">
+                <label class="shipping-option">
+                  <input type="radio" name="shippingZone" value="mdp" checked />
+                  <span class="shipping-option-card">
+                    <span class="shipping-option-title">📍 Mar del Plata</span>
+                    <span class="shipping-option-price">$19.500</span>
+                  </span>
+                </label>
+                <label class="shipping-option">
+                  <input type="radio" name="shippingZone" value="other" />
+                  <span class="shipping-option-card">
+                    <span class="shipping-option-title">🚚 Otras regiones</span>
+                    <span class="shipping-option-price">$26.400</span>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group full">
+              <label class="form-label" for="buyerAddress">Dirección para recibir el producto *</label>
+              <input
+                type="text"
+                id="buyerAddress"
+                name="buyerAddress"
+                class="form-control"
+                placeholder="Calle, altura, piso/depto, localidad y código postal"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="checkout-summary-box" aria-live="polite">
+            <div class="summary-row">
+              <span>Subtotal productos</span>
+              <strong id="checkoutSubtotal">$0</strong>
+            </div>
+            <div class="summary-row">
+              <span id="checkoutShippingLabel">Costo de envío (Mar del Plata)</span>
+              <strong id="checkoutShippingCost">$19.500</strong>
+            </div>
+            <div class="summary-row summary-row--total">
+              <span>Total a pagar</span>
+              <strong id="checkoutGrandTotal">$0</strong>
+            </div>
+          </div>
+
+          <div class="form-feedback" id="checkoutError" role="alert"></div>
+
+          <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px;">
+            <button type="button" class="btn btn--light btn--sm" id="backToCartBtn">
+              ← Volver al pedido
+            </button>
+            <button type="submit" class="btn btn--purple" style="flex: 1;">
+              Pagar
+            </button>
+          </div>
+        </form>
+
+        <!-- Step 2: Mercado Pago Transfer Details -->
+        <div class="modal-content" id="paymentSummaryStep" style="display: none;">
+          <div class="checkout-step-tag checkout-step-tag--mp">Paso 2 de 2 · Pago vía Mercado Pago</div>
+
+          <div class="mp-payment-card">
+            <div class="mp-badge">💳 Transferencia vía Mercado Pago</div>
+            <p class="mp-intro">
+              Para confirmar tu compra, realizá la transferencia por el monto total al siguiente alias de Mercado Pago:
+            </p>
+
+            <div class="mp-total-highlight">
+              <span>Total a transferir</span>
+              <strong id="mpFinalAmount">$0</strong>
+            </div>
+
+            <div class="mp-alias-box">
+              <div>
+                <span class="mp-alias-label">Alias Mercado Pago</span>
+                <div class="mp-alias-value" id="mpAliasText">cambalache.art.mp</div>
+              </div>
+              <button type="button" class="btn btn--yellow btn--sm" id="copyMpAliasBtn">
+                Copiar alias
+              </button>
+            </div>
+          </div>
+
+          <div class="mp-order-recap" id="mpOrderRecap">
+            <!-- Populated dynamically with buyer details + items + shipping -->
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 18px;">
+            <button type="button" class="btn btn--wa btn--full" id="confirmMpWaBtn">
+              Enviar comprobante y datos por WhatsApp
+            </button>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+              <button type="button" class="btn btn--light btn--sm" id="editBuyerDataBtn" style="flex: 1;">
+                ← Editar datos
+              </button>
+              <button type="button" class="btn btn--purple btn--sm" id="finishOrderBtn" style="flex: 1;">
+                Listo, finalizar
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 

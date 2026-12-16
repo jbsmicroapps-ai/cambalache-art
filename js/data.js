@@ -1,6 +1,6 @@
 // ==========================================================================
-// CAMBALACHE ART — Catálogo, Accesorios y Galería
-// Fácil de actualizar cuando Micaela sume sus fotos propias.
+// CAMBALACHE ART — Catálogo, Precios, Accesorios y Galería
+// Fácil de actualizar cuando Micaela sume sus fotos propias o ajuste precios.
 // ==========================================================================
 
 export const BRAND = {
@@ -14,15 +14,35 @@ export const BRAND = {
   leadTimeDays: 15,
 };
 
+export const PRICING = {
+  baseBudita: 30000,
+  extraAccessory: 5000,
+  shipping: {
+    mdp: {
+      id: 'mdp',
+      label: 'Mar del Plata',
+      description: 'Envío dentro de Mar del Plata',
+      cost: 19500,
+    },
+    other: {
+      id: 'other',
+      label: 'Otras regiones',
+      description: 'Envío a resto del país (Argentina)',
+      cost: 26400,
+    },
+  },
+  mercadoPagoAlias: 'cambalache.art.mp',
+};
+
 export const ACCESSORIES = [
-  'Anteojos en porcelana fría',
-  'Sombrero / Gorra / Vincha',
-  'Guitarra o instrumento mini',
-  'Micrófono',
-  'Logo o camiseta pintada',
-  'Mate con bombilla',
-  'Copa / Trofeo mini',
-  'Caja personalizada con stickers (Incluida)',
+  { name: 'Anteojos en porcelana fría', price: PRICING.extraAccessory, included: false },
+  { name: 'Sombrero / Gorra / Vincha', price: PRICING.extraAccessory, included: false },
+  { name: 'Guitarra o instrumento mini', price: PRICING.extraAccessory, included: false },
+  { name: 'Micrófono', price: PRICING.extraAccessory, included: false },
+  { name: 'Logo o camiseta pintada', price: PRICING.extraAccessory, included: false },
+  { name: 'Mate con bombilla', price: PRICING.extraAccessory, included: false },
+  { name: 'Copa / Trofeo mini', price: PRICING.extraAccessory, included: false },
+  { name: 'Caja personalizada con stickers (Incluida)', price: 0, included: true },
 ];
 
 export const CATEGORIES = [
@@ -46,7 +66,7 @@ export const PRODUCTS = [
     description:
       'Convertimos a tu músico, cantante o banda favorita en un Budita irrepetible. Pintado a mano con acrílicos vibrantes y accesorios modelados en porcelana fría.',
     details: ['Guitarra / Micrófono mini', 'Anteojos y sombrero', 'Caja + stickers'],
-    defaultAccessories: ['Anteojos en porcelana fría', 'Guitarra o instrumento mini', 'Caja personalizada con stickers (Incluida)'],
+    defaultAccessories: ['Caja personalizada con stickers (Incluida)'],
     keywords: 'rock musica cantante guitarra microfono banda anteojos sombrero yeso',
   },
   {
@@ -60,7 +80,7 @@ export const PRODUCTS = [
     description:
       'Tu futbolista, deportista o camiseta del alma en versión Budita. Incluye detalles de indumentaria pintados a pincel, número, escudo y copa o pelota en porcelana fría.',
     details: ['Camiseta y escudo a mano', 'Copa / pelota mini', 'Caja + stickers'],
-    defaultAccessories: ['Logo o camiseta pintada', 'Copa / Trofeo mini', 'Caja personalizada con stickers (Incluida)'],
+    defaultAccessories: ['Caja personalizada con stickers (Incluida)'],
     keywords: 'futbol argentina seleccion messi maradona deporte camiseta copa trofeo club',
   },
   {
@@ -74,7 +94,7 @@ export const PRODUCTS = [
     description:
       'Mandanos fotos de esa persona especial y la transformamos en Budita con su peinado, anteojos, ropa favorita, mate, profesión o hobby. ¡Un regalo que emociona!',
     details: ['100% a partir de tus fotos', 'Accesorios de su personalidad', 'Caja + stickers'],
-    defaultAccessories: ['Anteojos en porcelana fría', 'Mate con bombilla', 'Caja personalizada con stickers (Incluida)'],
+    defaultAccessories: ['Caja personalizada con stickers (Incluida)'],
     keywords: 'familiar amigo pareja cumpleanos regalo personalizado foto mate anteojos gorro',
   },
   {
@@ -88,7 +108,7 @@ export const PRODUCTS = [
     description:
       'Personajes de cine, series, anime o cultura pop creados al detalle. Todos nuestros Buditas se entregan en una caja intervenida con stickers del personaje elegido.',
     details: ['Personajes de cine y series', 'Detalles en porcelana fría', 'Caja con stickers temáticos'],
-    defaultAccessories: ['Sombrero / Gorra / Vincha', 'Caja personalizada con stickers (Incluida)'],
+    defaultAccessories: ['Caja personalizada con stickers (Incluida)'],
     keywords: 'pop cine series anime disney marvel caja regalo stickers packaging corona',
   },
   {
@@ -102,7 +122,7 @@ export const PRODUCTS = [
     description:
       '¿Querés una pareja, tu banda completa o varios personajes para tu estantería? Armamos dúos y colecciones personalizadas combinando colores y accesorios a tu gusto.',
     details: ['2 o más personajes', 'Paleta y poses a medida', 'Cajas personalizadas'],
-    defaultAccessories: ['Micrófono', 'Guitarra o instrumento mini', 'Caja personalizada con stickers (Incluida)'],
+    defaultAccessories: ['Caja personalizada con stickers (Incluida)'],
     keywords: 'duo pareja banda coleccion varios personajes combo amigos musica pop',
   },
   {
@@ -116,7 +136,7 @@ export const PRODUCTS = [
     description:
       'Además de nuestros Buditas, creamos adornos en porcelana fría y piezas pintadas a mano sobre madera, yeso, vidrio y tela con diseños originales llenos de color.',
     details: ['Porcelana fría', 'Madera, yeso, vidrio y tela', 'Diseños personalizados'],
-    defaultAccessories: ['Logo o camiseta pintada'],
+    defaultAccessories: ['Caja personalizada con stickers (Incluida)'],
     keywords: 'madera vidrio tela porcelana fria adornos cajas frascos pintura decoracion',
   },
 ];
