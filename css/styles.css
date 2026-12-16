@@ -687,6 +687,9 @@ h1, h2, h3, h4, .font-display {
 /* Hero Visual Showcase */
 .hero-visual {
   position: relative;
+  width: 100%;
+  max-width: 490px;
+  margin: 0 auto;
 }
 
 .hero-frame {
@@ -706,8 +709,9 @@ h1, h2, h3, h4, .font-display {
 
 .hero-frame img {
   width: 100%;
-  aspect-ratio: 16 / 10.5;
+  aspect-ratio: 4 / 4.45;
   object-fit: cover;
+  object-position: center 47%;
   border-radius: 20px;
   border: 2.5px solid var(--purple-deep);
 }
@@ -952,11 +956,100 @@ h1, h2, h3, h4, .font-display {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
 }
 
 .product-card:hover .product-media img {
-  transform: scale(1.06);
+  transform: scale(1.04);
+}
+
+/* Product Card Multi-Photo Carousel Controls */
+.card-carousel-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--yellow-main);
+  color: var(--purple-deep);
+  border: 2.2px solid var(--purple-deep);
+  box-shadow: 2px 2px 0px var(--purple-deep);
+  display: grid;
+  place-items: center;
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1;
+  z-index: 4;
+  transition: transform 0.18s ease, background-color 0.18s ease;
+}
+
+.card-carousel-arrow:hover {
+  background: var(--yellow-bright);
+  transform: translateY(-50%) scale(1.1);
+}
+
+.card-carousel-arrow:active {
+  transform: translateY(-50%) scale(0.96);
+}
+
+.card-carousel-arrow.prev {
+  left: 10px;
+}
+
+.card-carousel-arrow.next {
+  right: 10px;
+}
+
+.card-carousel-footer {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.card-carousel-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3.5px;
+  padding: 5px 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(43, 8, 59, 0.72);
+  backdrop-filter: blur(4px);
+  pointer-events: auto;
+  max-width: calc(100% - 72px);
+  overflow: hidden;
+}
+
+.card-carousel-dot {
+  width: 5px;
+  height: 5px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: rgba(255, 249, 232, 0.5);
+  transition: all 0.2s ease;
+}
+
+.card-carousel-dot.active {
+  width: 13px;
+  background: var(--yellow-main);
+}
+
+.card-carousel-counter {
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(43, 8, 59, 0.82);
+  color: var(--yellow-main);
+  border: 1.5px solid var(--yellow-main);
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 800;
 }
 
 .product-badges {
@@ -2512,6 +2605,24 @@ main,
   .story-grid,
   .contact-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero-grid > div:first-child {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .hero-lead {
+    margin-left: auto;
+    margin-right: auto;
+    max-width: 640px;
+  }
+
+  .hero-cta-row,
+  .hero-pills {
+    justify-content: center;
   }
 
   .catalog-grid,

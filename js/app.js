@@ -10,6 +10,8 @@ let state = {
   searchQuery: '',
   cart: loadCart(),
   activeProduct: null,
+  activeProductImage: null,
+  cardSlideIndex: {},
   lightboxIndex: 0,
   lastCheckoutData: null,
 };
@@ -132,6 +134,49 @@ function getFilteredProducts() {
   });
 }
 
+function getProductSlides(product) {
+  if (Array.isArray(product.images) && product.images.length > 0) {
+    return product.images;
+  }
+  return [{ src: product.image, alt: product.title, position: 'center center' }];
+}
+
+function getActiveSlideIndex(product) {
+  const slides = getProductSlides(product);
+  const idx = state.cardSlideIndex[product.id] ?? 0;
+  return ((idx % slides.length) + slides.length) % slides.length;
+}
+
+function updateProductCardSlide(productId, nextIndex) {
+  const product = PRODUCTS.find((item) => item.id === productId);
+  if (!product) return;
+
+  const slides = getProductSlides(product);
+  const safeIndex = ((nextIndex % slides.length) + slides.length) % slides.length;
+  state.cardSlideIndex[productId] = safeIndex;
+
+  const card = document.querySelector(`.product-card[data-product-id="${productId}"]`);
+  if (!card) return;
+
+  const slide = slides[safeIndex];
+  const img = card.querySelector('.product-media img');
+  const counter = card.querySelector('.card-carousel-counter');
+  const dots = card.querySelectorAll('.card-carousel-dot');
+
+  if (img) {
+    img.src = slide.src;
+    img.alt = slide.alt || product.title;
+    img.style.objectPosition = slide.position || 'center center';
+  }
+  if (counter) {
+    counter.textContent = `${safeIndex + 1} / ${slides.length}`;
+  }
+  dots.forEach((dot, idx) => {
+    dot.classList.toggle('active', idx === safeIndex);
+    dot.setAttribute('aria-current', idx === safeIndex ? 'true' : 'false');
+  });
+}
+
 function renderCatalog() {
   const grid = document.getElementById('catalogGrid');
   if (!grid) return;
@@ -169,14 +214,51 @@ function renderCatalog() {
   grid.innerHTML = items
     .map((p) => {
       const quickWaMsg = `¡Hola Cambalache Art! Quiero consultar por "${p.title}" (base ${formatARS(PRICING.baseBudita)}).`;
+      const slides = getProductSlides(p);
+      const activeIdx = getActiveSlideIndex(p);
+      const activeSlide = slides[activeIdx];
+      const hasCarousel = slides.length > 1;
+
+      const carouselControls = hasCarousel
+        ? `
+          <button type="button" class="card-carousel-arrow prev" data-carousel-prev="${p.id}" aria-label="Ver modelo anterior de ${escapeHtml(p.title)}">‹</button>
+          <button type="button" class="card-carousel-arrow next" data-carousel-next="${p.id}" aria-label="Ver siguiente modelo de ${escapeHtml(p.title)}">›</button>
+          <div class="card-carousel-footer">
+            <div class="card-carousel-dots" role="group" aria-label="Seleccionar foto">
+              ${slides
+                .map(
+                  (_, idx) => `
+                <button
+                  type="button"
+                  class="card-carousel-dot ${idx === activeIdx ? 'active' : ''}"
+                  data-carousel-dot="${p.id}"
+                  data-slide-idx="${idx}"
+                  aria-label="Ver foto ${idx + 1} de ${slides.length}"
+                  aria-current="${idx === activeIdx ? 'true' : 'false'}"
+                ></button>
+              `
+                )
+                .join('')}
+            </div>
+            <span class="card-carousel-counter">${activeIdx + 1} / ${slides.length}</span>
+          </div>
+        `
+        : '';
+
       return `
-        <article class="product-card">
-          <div class="product-media">
-            <img src="${p.image}" alt="${escapeHtml(p.title)}" loading="lazy" />
+        <article class="product-card" data-product-id="${p.id}">
+          <div class="product-media" data-swipe-product="${hasCarousel ? p.id : ''}">
+            <img
+              src="${activeSlide.src}"
+              alt="${escapeHtml(activeSlide.alt || p.title)}"
+              style="object-position: ${activeSlide.position || 'center center'};"
+              loading="lazy"
+            />
             <div class="product-badges">
               <span class="badge-pill badge-cat">${escapeHtml(p.categoryLabel)}</span>
               <span class="badge-pill ${p.badgeStyle}">${escapeHtml(p.badge)}</span>
             </div>
+            ${carouselControls}
           </div>
 
           <div class="product-body">
@@ -217,6 +299,61 @@ function renderCatalog() {
       `;
     })
     .join('');
+
+  grid.querySelectorAll('[data-carousel-prev]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const productId = btn.dataset.carouselPrev;
+      const product = PRODUCTS.find((item) => item.id === productId);
+      if (!product) return;
+      updateProductCardSlide(productId, getActiveSlideIndex(product) - 1);
+    });
+  });
+
+  grid.querySelectorAll('[data-carousel-next]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const productId = btn.dataset.carouselNext;
+      const product = PRODUCTS.find((item) => item.id === productId);
+      if (!product) return;
+      updateProductCardSlide(productId, getActiveSlideIndex(product) + 1);
+    });
+  });
+
+  grid.querySelectorAll('[data-carousel-dot]').forEach((dot) => {
+    dot.addEventListener('click', (e) => {
+      e.stopPropagation();
+      updateProductCardSlide(dot.dataset.carouselDot, Number(dot.dataset.slideIdx));
+    });
+  });
+
+  // Mobile touch swipe support on carousel cards
+  grid.querySelectorAll('[data-swipe-product]').forEach((media) => {
+    const productId = media.dataset.swipeProduct;
+    if (!productId) return;
+    let startX = 0;
+
+    media.addEventListener(
+      'touchstart',
+      (e) => {
+        startX = e.changedTouches[0].clientX;
+      },
+      { passive: true }
+    );
+
+    media.addEventListener(
+      'touchend',
+      (e) => {
+        const diff = e.changedTouches[0].clientX - startX;
+        if (Math.abs(diff) < 35) return;
+        const product = PRODUCTS.find((item) => item.id === productId);
+        if (!product) return;
+        const delta = diff < 0 ? 1 : -1;
+        updateProductCardSlide(productId, getActiveSlideIndex(product) + delta);
+      },
+      { passive: true }
+    );
+  });
 
   grid.querySelectorAll('[data-customize]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -267,6 +404,9 @@ function updateCustomizerPriceUI() {
 
 function openCustomizer(product) {
   state.activeProduct = product;
+  const activeSlide = getProductSlides(product)[getActiveSlideIndex(product)];
+  state.activeProductImage = activeSlide?.src || product.image;
+
   const modal = document.getElementById('customizerModal');
   const backdrop = document.getElementById('backdrop');
   const preview = document.getElementById('customizerPreview');
@@ -277,7 +417,7 @@ function openCustomizer(product) {
   if (!modal || !preview || !accContainer) return;
 
   preview.innerHTML = `
-    <img src="${product.image}" alt="${escapeHtml(product.title)}" />
+    <img src="${state.activeProductImage}" alt="${escapeHtml(activeSlide?.alt || product.title)}" style="object-position: ${activeSlide?.position || 'center center'};" />
     <div>
       <span class="mini-chip" style="margin-bottom: 4px; display: inline-block;">${escapeHtml(product.categoryLabel)}</span>
       <h4 style="font-size: 1.1rem; color: #2B083B;">${escapeHtml(product.title)}</h4>
@@ -341,7 +481,7 @@ function addToCart({ product, character, accessories, notes }) {
     uid: `${product.id}-${Date.now()}`,
     productId: product.id,
     title: product.title,
-    image: product.image,
+    image: state.activeProductImage || product.image,
     character: character.trim(),
     accessories,
     notes: notes.trim(),
