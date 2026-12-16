@@ -509,28 +509,43 @@ function sendCartToWhatsApp() {
 }
 
 // ==========================================================================
-// CHECKOUT MODAL (COMPRAR -> DATOS + ENVIO -> PAGAR VIA MERCADO PAGO)
+// CHECKOUT MODAL (COMPRAR -> DATOS -> PAGAR VIA MERCADO PAGO / SEÑA 50%)
 // ==========================================================================
-function getSelectedShipping() {
-  const checked = document.querySelector('input[name="shippingZone"]:checked');
-  const zoneKey = checked?.value === 'other' ? 'other' : 'mdp';
-  return PRICING.shipping[zoneKey];
+function getSelectedPaymentPlan() {
+  const checked = document.querySelector('input[name="paymentPlan"]:checked');
+  return checked?.value === 'deposit50' ? 'deposit50' : 'full';
 }
 
 function updateCheckoutTotalsUI() {
   const subtotal = getCartSubtotal();
-  const shipping = getSelectedShipping();
-  const grandTotal = subtotal + shipping.cost;
 
   const subtotalEl = document.getElementById('checkoutSubtotal');
-  const shippingLabelEl = document.getElementById('checkoutShippingLabel');
-  const shippingCostEl = document.getElementById('checkoutShippingCost');
   const grandTotalEl = document.getElementById('checkoutGrandTotal');
 
   if (subtotalEl) subtotalEl.textContent = formatARS(subtotal);
-  if (shippingLabelEl) shippingLabelEl.textContent = `Costo de envío (${shipping.label})`;
-  if (shippingCostEl) shippingCostEl.textContent = formatARS(shipping.cost);
-  if (grandTotalEl) grandTotalEl.textContent = formatARS(grandTotal);
+  if (grandTotalEl) grandTotalEl.textContent = formatARS(subtotal);
+}
+
+function updatePaymentPlanUI() {
+  const data = state.lastCheckoutData;
+  if (!data) return;
+
+  const plan = getSelectedPaymentPlan();
+  const transferAmount = plan === 'deposit50' ? data.deposit50 : data.total;
+  const labelText =
+    plan === 'deposit50'
+      ? 'Monto a transferir (Seña del 50%)'
+      : 'Monto a transferir (Total 100%)';
+
+  const fullEl = document.getElementById('mpFullAmount');
+  const depositEl = document.getElementById('mpDepositAmount');
+  const selectedLabelEl = document.getElementById('mpSelectedLabel');
+  const finalAmountEl = document.getElementById('mpFinalAmount');
+
+  if (fullEl) fullEl.textContent = formatARS(data.total);
+  if (depositEl) depositEl.textContent = formatARS(data.deposit50);
+  if (selectedLabelEl) selectedLabelEl.textContent = labelText;
+  if (finalAmountEl) finalAmountEl.textContent = formatARS(transferAmount);
 }
 
 function showCheckoutStep(step) {
@@ -588,8 +603,8 @@ function initCheckoutFlow() {
     openCartDrawer();
   });
 
-  document.querySelectorAll('input[name="shippingZone"]').forEach((radio) => {
-    radio.addEventListener('change', updateCheckoutTotalsUI);
+  document.querySelectorAll('input[name="paymentPlan"]').forEach((radio) => {
+    radio.addEventListener('change', updatePaymentPlanUI);
   });
 
   checkoutForm?.addEventListener('submit', (e) => {
@@ -599,9 +614,8 @@ function initCheckoutFlow() {
     const email = document.getElementById('buyerEmail').value.trim();
     const phone = document.getElementById('buyerPhone').value.trim();
     const address = document.getElementById('buyerAddress').value.trim();
-    const shipping = getSelectedShipping();
-    const subtotal = getCartSubtotal();
-    const grandTotal = subtotal + shipping.cost;
+    const total = getCartSubtotal();
+    const deposit50 = Math.round(total / 2);
 
     const emailValid = /\S+@\S+\.\S+/.test(email);
 
@@ -623,18 +637,19 @@ function initCheckoutFlow() {
       email,
       phone,
       address,
-      shipping,
-      subtotal,
-      grandTotal,
+      total,
+      deposit50,
     };
 
-    // Populate Step 2: Mercado Pago transfer summary
-    const mpAmountEl = document.getElementById('mpFinalAmount');
+    // Reset payment plan to full by default and populate Step 2
+    const fullRadio = document.querySelector('input[name="paymentPlan"][value="full"]');
+    if (fullRadio) fullRadio.checked = true;
+
     const mpAliasEl = document.getElementById('mpAliasText');
     const recapEl = document.getElementById('mpOrderRecap');
 
-    if (mpAmountEl) mpAmountEl.textContent = formatARS(grandTotal);
     if (mpAliasEl) mpAliasEl.textContent = PRICING.mercadoPagoAlias;
+    updatePaymentPlanUI();
 
     if (recapEl) {
       const itemsHtml = state.cart
@@ -647,8 +662,8 @@ function initCheckoutFlow() {
       recapEl.innerHTML = `
         <div style="font-weight: 800; margin-bottom: 6px; color: #7A219E;">Resumen de tu compra:</div>
         <ul style="padding-left: 18px; margin-bottom: 10px;">${itemsHtml}</ul>
-        <div><strong>Subtotal productos:</strong> ${formatARS(subtotal)}</div>
-        <div><strong>Costo de envío (${escapeHtml(shipping.label)}):</strong> ${formatARS(shipping.cost)}</div>
+        <div><strong>Total del pedido:</strong> ${formatARS(total)} · <strong>Seña 50%:</strong> ${formatARS(deposit50)}</div>
+        <div><strong>Envío:</strong> Costo de envío a convenir (no se incluye en la cotización)</div>
         <div style="margin-top: 8px; padding-top: 8px; border-top: 1.5px dashed #7A219E;">
           <strong>Cliente:</strong> ${escapeHtml(fullName)}<br/>
           <strong>Mail:</strong> ${escapeHtml(email)} · <strong>Celular:</strong> ${escapeHtml(phone)}<br/>
@@ -682,6 +697,10 @@ function initCheckoutFlow() {
     const data = state.lastCheckoutData;
     if (!data) return;
 
+    const plan = getSelectedPaymentPlan();
+    const isDeposit = plan === 'deposit50';
+    const amountToTransfer = isDeposit ? data.deposit50 : data.total;
+
     const lines = [
       '¡Hola Cambalache Art! 🛍️ Acabo de confirmar mi compra en la web:',
       '',
@@ -700,9 +719,11 @@ function initCheckoutFlow() {
 
     lines.push(
       '',
-      `*Subtotal productos:* ${formatARS(data.subtotal)}`,
-      `*Costo de envío (${data.shipping.label}):* ${formatARS(data.shipping.cost)}`,
-      `*TOTAL A TRANSFERIR:* ${formatARS(data.grandTotal)}`,
+      `*Total del pedido:* ${formatARS(data.total)}`,
+      `*Modalidad elegida:* ${isDeposit ? 'Seña del 50%' : 'Total 100%'}`,
+      `*MONTO A TRANSFERIR:* ${formatARS(amountToTransfer)}`,
+      ...(isDeposit ? [`*Saldo restante (50%):* ${formatARS(data.total - data.deposit50)}`] : []),
+      `*Envío:* Costo de envío a convenir (no incluido en la cotización)`,
       `*Alias Mercado Pago:* ${PRICING.mercadoPagoAlias}`,
       '',
       '*DATOS DE ENTREGA:*',

@@ -1076,26 +1076,6 @@
             </div>
 
             <div class="form-group full">
-              <span class="form-label">Zona de entrega (Costo de envío) *</span>
-              <div class="shipping-options">
-                <label class="shipping-option">
-                  <input type="radio" name="shippingZone" value="mdp" checked />
-                  <span class="shipping-option-card">
-                    <span class="shipping-option-title">📍 Mar del Plata</span>
-                    <span class="shipping-option-price">$19.500</span>
-                  </span>
-                </label>
-                <label class="shipping-option">
-                  <input type="radio" name="shippingZone" value="other" />
-                  <span class="shipping-option-card">
-                    <span class="shipping-option-title">🚚 Otras regiones</span>
-                    <span class="shipping-option-price">$26.400</span>
-                  </span>
-                </label>
-              </div>
-            </div>
-
-            <div class="form-group full">
               <label class="form-label" for="buyerAddress">Dirección para recibir el producto *</label>
               <input
                 type="text"
@@ -1108,14 +1088,19 @@
             </div>
           </div>
 
+          <div class="shipping-notice-box">
+            <strong>🚚 Costo de envío a convenir</strong>
+            <span>No se incluye en la cotización</span>
+          </div>
+
           <div class="checkout-summary-box" aria-live="polite">
             <div class="summary-row">
               <span>Subtotal productos</span>
               <strong id="checkoutSubtotal">$0</strong>
             </div>
             <div class="summary-row">
-              <span id="checkoutShippingLabel">Costo de envío (Mar del Plata)</span>
-              <strong id="checkoutShippingCost">$19.500</strong>
+              <span>Costo de envío</span>
+              <strong style="color: #7A219E;">A convenir (no incluido)</strong>
             </div>
             <div class="summary-row summary-row--total">
               <span>Total a pagar</span>
@@ -1142,11 +1127,31 @@
           <div class="mp-payment-card">
             <div class="mp-badge">💳 Transferencia vía Mercado Pago</div>
             <p class="mp-intro">
-              Para confirmar tu compra, realizá la transferencia por el monto total al siguiente alias de Mercado Pago:
+              Elegí si querés transferir el <strong>total del pedido</strong> o abonar una <strong>seña del 50%</strong> al siguiente alias de Mercado Pago:
             </p>
 
+            <div class="payment-plan-options" role="radiogroup" aria-label="Elegir modalidad de pago">
+              <label class="payment-plan-option">
+                <input type="radio" name="paymentPlan" value="full" checked />
+                <span class="payment-plan-card">
+                  <span class="payment-plan-label">Total a transferir</span>
+                  <strong class="payment-plan-amount" id="mpFullAmount">$0</strong>
+                  <span class="payment-plan-sub">100% del pedido</span>
+                </span>
+              </label>
+
+              <label class="payment-plan-option">
+                <input type="radio" name="paymentPlan" value="deposit50" />
+                <span class="payment-plan-card">
+                  <span class="payment-plan-label">Seña del 50%</span>
+                  <strong class="payment-plan-amount" id="mpDepositAmount">$0</strong>
+                  <span class="payment-plan-sub">Mitad del total</span>
+                </span>
+              </label>
+            </div>
+
             <div class="mp-total-highlight">
-              <span>Total a transferir</span>
+              <span id="mpSelectedLabel">Monto a transferir (Total 100%)</span>
               <strong id="mpFinalAmount">$0</strong>
             </div>
 

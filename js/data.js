@@ -17,20 +17,7 @@ export const BRAND = {
 export const PRICING = {
   baseBudita: 30000,
   extraAccessory: 5000,
-  shipping: {
-    mdp: {
-      id: 'mdp',
-      label: 'Mar del Plata',
-      description: 'Envío dentro de Mar del Plata',
-      cost: 19500,
-    },
-    other: {
-      id: 'other',
-      label: 'Otras regiones',
-      description: 'Envío a resto del país (Argentina)',
-      cost: 26400,
-    },
-  },
+  shippingNote: 'Costo de envío a convenir · No se incluye en la cotización',
   mercadoPagoAlias: 'cambalache.art.mp',
 };
 

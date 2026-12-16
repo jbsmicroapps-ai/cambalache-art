@@ -2121,55 +2121,88 @@ textarea.form-control {
   color: var(--purple-deep);
 }
 
-.shipping-options {
+.shipping-notice-box {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 15px;
+  border-radius: 16px;
+  background: var(--purple-soft);
+  border: 2px dashed var(--purple-main);
+  color: var(--purple-deep);
+  margin-bottom: 14px;
+  font-size: 0.9rem;
+}
+
+.shipping-notice-box strong {
+  color: var(--purple-main);
+  font-size: 0.95rem;
+}
+
+.shipping-notice-box span {
+  font-weight: 700;
+  color: var(--purple-mid);
+  font-size: 0.84rem;
+}
+
+.payment-plan-options {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
+  margin-bottom: 14px;
 }
 
-.shipping-option {
+.payment-plan-option {
   position: relative;
   cursor: pointer;
 }
 
-.shipping-option input {
+.payment-plan-option input {
   position: absolute;
   opacity: 0;
   pointer-events: none;
 }
 
-.shipping-option-card {
+.payment-plan-card {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
   padding: 12px 14px;
   border-radius: 16px;
-  border: 2.5px solid var(--purple-deep);
-  background: var(--purple-soft);
+  border: 2.5px solid rgba(253, 199, 0, 0.45);
+  background: rgba(43, 8, 59, 0.48);
+  color: var(--white-warm);
   transition: all 0.2s ease;
 }
 
-.shipping-option input:checked + .shipping-option-card {
-  background: var(--purple-main);
-  color: var(--white-warm);
+.payment-plan-option input:checked + .payment-plan-card {
+  background: var(--yellow-main);
+  color: var(--purple-deep);
+  border-color: var(--purple-deep);
   box-shadow: 4px 4px 0px var(--purple-deep);
   transform: translateY(-2px);
 }
 
-.shipping-option-title {
+.payment-plan-label {
   font-weight: 800;
-  font-size: 0.92rem;
+  font-size: 0.86rem;
 }
 
-.shipping-option-price {
+.payment-plan-amount {
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 1.12rem;
+  font-size: 1.32rem;
+  color: var(--yellow-main);
+}
+
+.payment-plan-option input:checked + .payment-plan-card .payment-plan-amount {
   color: var(--purple-main);
 }
 
-.shipping-option input:checked + .shipping-option-card .shipping-option-price {
-  color: var(--yellow-main);
+.payment-plan-sub {
+  font-size: 0.75rem;
+  font-weight: 700;
+  opacity: 0.85;
 }
 
 .checkout-summary-box {
@@ -2625,7 +2658,7 @@ main,
     padding: 14px;
   }
 
-  .shipping-options,
+  .payment-plan-options,
   .drawer-footer-actions {
     grid-template-columns: 1fr;
   }
