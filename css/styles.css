@@ -424,11 +424,11 @@ h1, h2, h3, h4, .font-display {
 
 .story-logo-seal {
   position: absolute;
-  bottom: -28px;
-  left: -24px;
-  width: 138px;
-  height: 138px;
-  transform: rotate(-6deg);
+  bottom: -24px;
+  right: -20px;
+  width: 128px;
+  height: 128px;
+  transform: rotate(6deg);
   z-index: 4;
   filter: drop-shadow(5px 6px 0px rgba(43, 8, 59, 0.35));
   transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -1302,16 +1302,23 @@ h1, h2, h3, h4, .font-display {
 }
 
 .packaging-photo {
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto;
   border-radius: 22px;
   overflow: hidden;
   border: 3px solid var(--yellow-main);
   box-shadow: 6px 6px 0px var(--purple-deep);
+  background: var(--purple-deep);
 }
 
-.packaging-photo img {
+.packaging-photo img,
+.packaging-photo video {
   width: 100%;
-  aspect-ratio: 4 / 3.4;
+  aspect-ratio: 9 / 14;
   object-fit: cover;
+  object-position: center 46%;
+  display: block;
 }
 
 .packaging-content h3 {
@@ -1421,6 +1428,9 @@ h1, h2, h3, h4, .font-display {
 
 .story-visual {
   position: relative;
+  width: 100%;
+  max-width: 460px;
+  margin: 0 auto;
 }
 
 .story-photo-main {
@@ -1433,14 +1443,15 @@ h1, h2, h3, h4, .font-display {
 
 .story-photo-main img {
   width: 100%;
-  aspect-ratio: 4 / 3.4;
+  aspect-ratio: 4 / 4.85;
   object-fit: cover;
+  object-position: center 20%;
 }
 
 .story-hand-badge {
   position: absolute;
   top: -18px;
-  right: 20px;
+  left: 16px;
   background: var(--yellow-main);
   color: var(--purple-deep);
   border: 2.5px solid var(--purple-deep);
@@ -1450,7 +1461,8 @@ h1, h2, h3, h4, .font-display {
   font-family: var(--font-hand);
   font-size: 1.45rem;
   font-weight: 700;
-  transform: rotate(3deg);
+  transform: rotate(-3deg);
+  z-index: 4;
 }
 
 .story-quote-box {
@@ -2741,7 +2753,8 @@ main,
   .story-logo-seal {
     width: 88px;
     height: 88px;
-    left: 10px;
+    right: 8px;
+    left: auto;
     bottom: -16px;
   }
 
