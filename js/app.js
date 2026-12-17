@@ -903,7 +903,7 @@ function renderGallery() {
   grid.innerHTML = GALLERY_ITEMS.map(
     (item, idx) => `
       <figure class="gallery-item ${item.wide ? 'span-wide' : ''} reveal" data-gallery-idx="${idx}" tabindex="0" role="button" aria-label="Ver ${escapeHtml(item.title)} en grande">
-        <img src="${item.image}" alt="${escapeHtml(item.title)} — ${escapeHtml(item.materials)}" loading="lazy" />
+        <img src="${item.image}" alt="${escapeHtml(item.title)} — ${escapeHtml(item.materials)}" style="object-position: ${item.position || 'center center'};" loading="lazy" />
         <figcaption class="gallery-overlay">
           <span class="gallery-tag">${escapeHtml(item.tag)}</span>
           <div class="gallery-caption">${escapeHtml(item.title)}</div>
